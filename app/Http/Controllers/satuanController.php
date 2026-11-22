@@ -34,7 +34,7 @@ class satuanController extends Controller
             'status'      => 'required|in:0,1',
         ]);
 
-        try {
+        
             $nextId = DB::selectOne("SELECT COALESCE(MAX(idsatuan), 0) + 1 AS id FROM satuan")->id;
 
             DB::insert("INSERT INTO satuan (idsatuan, nama_satuan, status) VALUES (?, ?, ?)", [
@@ -44,9 +44,7 @@ class satuanController extends Controller
             ]);
 
             return redirect()->route('satuan.index')->with('success', 'Satuan berhasil ditambahkan');
-        } catch (\Exception $e) {
-            return redirect()->back()->withErrors(['error' => 'Gagal menyimpan: ' . $e->getMessage()]);
-        }
+        
     }
 
     /**
@@ -75,17 +73,15 @@ class satuanController extends Controller
             'status'      => 'required|in:0,1',
         ]);
 
-        try {
-            DB::update("UPDATE satuan SET nama_satuan = ?, status = ? WHERE idsatuan = ?", [
-                $request->nama_satuan,
-                $request->status,
-                $id,
-            ]);
+        
+        DB::update("UPDATE satuan SET nama_satuan = ?, status = ? WHERE idsatuan = ?", [
+            $request->nama_satuan,
+            $request->status,
+            $id,
+        ]);
 
-            return redirect()->route('satuan.index')->with('success', 'Satuan berhasil diperbarui');
-        } catch (\Exception $e) {
-            return redirect()->back()->withErrors(['error' => 'Gagal memperbarui: ' . $e->getMessage()]);
-        }
+        return redirect()->route('satuan.index')->with('success', 'Satuan berhasil diperbarui');
+        
     }
 
     /**
@@ -93,12 +89,10 @@ class satuanController extends Controller
      */
     public function destroy(string $id)
     {
-        try {
+        
             DB::delete("DELETE FROM satuan WHERE idsatuan = ?", [$id]);
 
             return redirect()->route('satuan.index')->with('success', 'Satuan berhasil dihapus');
-        } catch (\Exception $e) {
-            return redirect()->back()->withErrors(['error' => 'Satuan tidak dapat dihapus karena masih digunakan pada data barang.']);
-        }
+        
     }
 }

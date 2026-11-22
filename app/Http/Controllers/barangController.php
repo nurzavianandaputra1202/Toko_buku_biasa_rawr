@@ -40,19 +40,15 @@ class barangController extends Controller
             'idsatuan' => 'required|integer',
         ]);
 
-        try {
-            DB::insert("INSERT INTO barang (jenis, nama, status, harga, idsatuan) VALUES (?, ?, ?, ?, ?)", [
-                $request->jenis,
-                $request->nama,
-                $request->status,
-                $request->harga,
-                $request->idsatuan,
-            ]);
-
+        
+        DB::insert("INSERT INTO barang (jenis, nama, status, harga, idsatuan) VALUES (?, ?, ?, ?, ?)", [
+            $request->jenis,
+            $request->nama,
+            $request->status,
+            $request->harga,
+            $request->idsatuan,
+        ]);
             return redirect()->route('barang.index')->with('success', 'Barang berhasil ditambahkan');
-        } catch (\Exception $e) {
-            return redirect()->back()->withErrors(['error' => 'Gagal menyimpan: ' . $e->getMessage()]);
-        }
     }
 
     /**
