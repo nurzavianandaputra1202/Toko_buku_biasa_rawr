@@ -3,28 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tambah Pengadaan</title>
+    <title>Tambah Pengadaan | Inventori UTS PBD</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
+
 <div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="mb-0">Tambah Pengadaan</h3>
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h3 class="mb-0">Pengadaan Barang</h3>
+            <small class="text-muted">Form tambah transaksi pengadaan baru</small>
+        </div>
         <a href="{{ route('pengadaan.index') }}" class="btn btn-secondary">Kembali</a>
     </div>
 
     @if ($errors->any())
-        <div class="alert alert-danger">
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
             <ul class="mb-0">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
 
     @if (session('error'))
-    <div class="alert alert-danger">{{ session('error') }}</div>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
     @endif
 
     <form action="{{ route('pengadaan.store') }}" method="POST" class="card shadow-sm p-4">
@@ -76,8 +84,10 @@
                             <select name="idbarang[]" class="form-select barang-select" required>
                                 <option value="" data-harga="0">-- Pilih Barang --</option>
                                 @foreach ($barang as $b)
-                                    <option value="{{ $b->idbarang }}" data-harga="{{ $b->harga }}">
-                                        {{ $b->nama }} ({{ $b->nama_satuan ?? 'pcs' }})
+                                    <option value="{{ $b->idbarang }}"
+                                            data-harga="{{ $b->harga }}"
+                                            data-stok="{{ $b->stok_barang ?? 0 }}">
+                                        {{ $b->nama }} @if ($b->nama_satuan) ({{ $b->nama_satuan }}) @endif
                                     </option>
                                 @endforeach
                             </select>
@@ -124,6 +134,7 @@
     </form>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     const tbody = document.getElementById('tbody');
     const formatRp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');

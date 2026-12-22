@@ -68,6 +68,15 @@
             </table>
         </div>
     </div>
+    @if ($header->status_pengadaan === 'Proses')
+        <div class="mt-3 text-start">
+            <form action="{{ route('pengadaan.batal', $header->id) }}" method="POST"
+                class="d-inline" onsubmit="return confirm('Apakah anda yakin ingin membatalkan pengadaan ini?')">
+                @csrf
+                <button type="submit" class="btn btn-danger">Batalkan Pengadaan</button>
+            </form>
+        </div>
+    @endif
 </div>
 </body>
 </html>

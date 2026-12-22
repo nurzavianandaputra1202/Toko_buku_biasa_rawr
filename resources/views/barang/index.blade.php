@@ -1,38 +1,33 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Barang</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
+@extends('layouts.app')
 
+@section('title', 'Data Barang')
+
+@section('content')
 <div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <h3 class="mb-0">Data Barang</h3>
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalTambah">
-            + Tambah Barang
-        </button>
+
+        <div class="d-flex align-items-center gap-2">
+            <div class="btn-group" role="group">
+                <a href="{{ route('barang.index') }}"
+                   class="btn btn-sm {{ empty($status) ? 'btn-dark' : 'btn-outline-dark' }}">
+                    Semua
+                </a>
+                <a href="{{ route('barang.index', ['status' => 'aktif']) }}"
+                   class="btn btn-sm {{ ($status ?? '') === 'aktif' ? 'btn-success' : 'btn-outline-success' }}">
+                    Aktif
+                </a>
+                <a href="{{ route('barang.index', ['status' => 'non aktif']) }}"
+                   class="btn btn-sm {{ ($status ?? '') === 'non aktif' ? 'btn-secondary' : 'btn-outline-secondary' }}">
+                    Non Aktif
+                </a>
+            </div>
+
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalTambah">
+                + Tambah Barang
+            </button>
+        </div>
     </div>
-
-    @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
-
-    @if ($errors->any())
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <ul class="mb-0">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
 
     <div class="card shadow-sm">
         <div class="card-body">
@@ -90,12 +85,6 @@
                                         data-status="{{ strtolower($item->status) == 'aktif' ? '1' : '0' }}">
                                         Edit
                                     </button>
-
-                                    <form action="{{ route('barang.destroy', $item->{'no barang'}) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus data barang ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-                                    </form>
                                 </td>
                             </tr>
                         @empty
@@ -213,8 +202,9 @@
         </form>
     </div>
 </div>
+@endsection
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+@push('scripts')
 <script>
     document.querySelectorAll('.btn-edit').forEach(btn => {
         btn.addEventListener('click', function () {
@@ -224,7 +214,6 @@
             document.getElementById('edit_harga').value = this.dataset.harga;
             document.getElementById('edit_status').value = this.dataset.status;
 
-            // Cocokkan nama satuan dari v_barang dengan opsi di dropdown
             const namaSatuan = (this.dataset.namasatuan || '').trim().toLowerCase();
             const selectSatuan = document.getElementById('edit_idsatuan');
             for (let opt of selectSatuan.options) {
@@ -238,5 +227,4 @@
         });
     });
 </script>
-</body>
-</html>
+@endpush

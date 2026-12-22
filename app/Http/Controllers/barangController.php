@@ -10,13 +10,21 @@ class barangController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $data = DB::select("SELECT * FROM v_barang");
-        // Hanya dipakai untuk mengisi pilihan <select> di modal Tambah & Edit
+        $status = $request->query('status');
+
+        if ($status === 'aktif') {
+            $data = DB::select("SELECT * FROM v_barang WHERE status COLLATE utf8mb4_unicode_ci  = 'aktif'");
+        } elseif ($status === 'non aktif') {
+            $data = DB::select("SELECT * FROM v_barang WHERE status COLLATE utf8mb4_unicode_ci = 'non aktif'");
+        } else {
+            $data = DB::select("SELECT * FROM v_barang");
+        }
+
         $satuan = DB::select("SELECT * FROM satuan WHERE status = 1");
 
-        return view('barang.index', compact('data', 'satuan'));
+        return view('barang.index', compact('data', 'satuan', 'status'));
     }
 
     /**

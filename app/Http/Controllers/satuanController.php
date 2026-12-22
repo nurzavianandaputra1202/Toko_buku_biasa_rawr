@@ -10,10 +10,18 @@ class satuanController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $data = DB::select("SELECT * FROM v_satuan");
-        return view('satuan.index', compact('data'));
+        $status = $request->query('status');
+
+        if ($status === 'aktif') {
+            $data = DB::select("SELECT * FROM v_satuan WHERE status COLLATE utf8mb4_unicode_ci  = 'aktif'");
+        } elseif ($status === 'non aktif') {
+            $data = DB::select("SELECT * FROM v_satuan WHERE status COLLATE utf8mb4_unicode_ci = 'non aktif'");
+        } else {
+            $data = DB::select("SELECT * FROM v_satuan");
+        }
+        return view('satuan.index', compact('data', 'status'));
     }
 
     /**

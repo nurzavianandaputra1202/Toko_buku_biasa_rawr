@@ -1,79 +1,82 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Margin Penjualan</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
+@extends('layouts.app')
 
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="mb-0">Data Margin Penjualan</h3>
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalTambah">
-            + Tambah Margin
-        </button>
+@section('content')
+<div class="container-fluid py-4 px-4">
+    {{-- Header Bar: Judul di Kiri, Filter & Tombol Tambah di Kanan --}}
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <h3 class="mb-0 fw-semibold">Data Margin Penjualan</h3>
+
+        <div class="d-flex align-items-center gap-2">
+            {{-- Group Tombol Filter Status (Filter langsung di halaman) --}}
+            <div class="btn-group" role="group" aria-label="Filter Status">
+                <button type="button" id="btnFilterSemua" class="btn btn-sm btn-dark" onclick="filterMargin('semua')">
+                    Semua
+                </button>
+                <button type="button" id="btnFilterAktif" class="btn btn-sm btn-outline-secondary bg-white text-success" onclick="filterMargin('aktif')">
+                    Aktif
+                </button>
+                <button type="button" id="btnFilterNonaktif" class="btn btn-sm btn-outline-secondary bg-white text-secondary" onclick="filterMargin('nonaktif')">
+                    Non Aktif
+                </button>
+            </div>
+
+            {{-- Tombol Tambah Margin --}}
+            <button type="button"
+                    class="btn btn-primary btn-sm px-3"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalMargin"
+                    onclick="bukaModalTambah()">
+                + Tambah Margin
+            </button>
+        </div>
     </div>
 
-    @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
-
-    <div class="card shadow-sm">
-        <div class="card-body">
+    {{-- Card Utama & Tabel --}}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-3">
             <div class="table-responsive">
-                <table class="table table-bordered table-striped align-middle mb-0">
+                <table class="table table-bordered table-hover align-middle mb-0">
                     <thead class="table-dark">
                         <tr>
-                            <th>No Margin Penjualan</th>
-                            <th>Persen (%)</th>
-                            <th>Status</th>
-                            <th>Nama User</th>
+                            <th>ID Margin</th>
+                            <th>Persen</th>
+                            <th>Dibuat Oleh</th>
                             <th>Tanggal Dibuat</th>
-                            <th>Tanggal Diubah</th>
-                            <th>Aksi</th>
+                            <th>Terakhir Diubah</th>
+                            <th>Status</th>
+                            <th style="width: 100px;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($data as $item)
-                            <tr>
-                                <td>{{ $item->{'no margin penjualan'} }}</td>
-                                <td>{{ $item->persen }}%</td>
+                        @forelse ($margins as $m)
+                            <tr class="baris-margin" data-status="{{ $m->status == 1 ? 'aktif' : 'nonaktif' }}">
+                                <td>{{ $m->idmargin_penjualan }}</td>
+                                <td>{{ $m->persen }}%</td>
+                                <td>{{ $m->nama }}</td>
+                                <td>{{ $m->created_at }}</td>
+                                <td>{{ $m->update_at }}</td>
                                 <td>
-                                    @if ($item->status == 'aktif')
-                                        <span class="badge bg-success">{{ $item->status }}</span>
+                                    @if ($m->status == 1)
+                                        <span class="badge bg-success">Aktif</span>
                                     @else
-                                        <span class="badge bg-secondary">{{ $item->status }}</span>
+                                        <span class="badge bg-secondary">Non Aktif</span>
                                     @endif
                                 </td>
-                                <td>{{ $item->nama }}</td>
-                                <td>{{ $item->{'tanggal dibuat'} }}</td>
-                                <td>{{ $item->{'tanggal di ubah'} ?? '-' }}</td>
                                 <td>
                                     <button type="button"
-                                        class="btn btn-sm btn-warning btn-edit"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#modalEdit"
-                                        data-id="{{ $item->{'no margin penjualan'} }}"
-                                        data-persen="{{ $item->persen }}"
-                                        data-status="{{ $item->status == 'aktif' ? 1 : 0 }}">
+                                            class="btn btn-warning btn-sm fw-semibold"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalMargin"
+                                            onclick="bukaModalEdit('{{ $m->persen }}', '{{ $m->iduser }}')">
                                         Edit
                                     </button>
-
-                                    <form action="{{ route('margin.destroy', $item->{'no margin penjualan'}) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus data margin ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-                                    </form>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center">Data margin belum tersedia.</td>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    Tidak ada data margin penjualan.
+                                </td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -83,77 +86,85 @@
     </div>
 </div>
 
-<!-- Modal Tambah -->
-<div class="modal fade" id="modalTambah" tabindex="-1" aria-hidden="true">
+{{-- Modal Tambah / Edit Margin --}}
+<div class="modal fade" id="modalMargin" tabindex="-1" aria-labelledby="modalMarginLabel" aria-hidden="true">
     <div class="modal-dialog">
         <form action="{{ route('margin.store') }}" method="POST" class="modal-content">
             @csrf
             <div class="modal-header">
-                <h5 class="modal-title">Tambah Margin</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <h5 class="modal-title fw-bold" id="modalMarginLabel">Tambah Margin Penjualan</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">
-                    <label class="form-label">Persen (%)</label>
-                    <input type="number" step="0.01" name="persen" class="form-control" placeholder="Contoh: 10.5" required>
+                    <label for="inputPersen" class="form-label fw-semibold">Persentase Margin (%)</label>
+                    <div class="input-group">
+                        <input type="number"
+                               step="0.01"
+                               min="0"
+                               max="100"
+                               name="persen"
+                               id="inputPersen"
+                               class="form-control"
+                               placeholder="Contoh: 15.5"
+                               required>
+                        <span class="input-group-text">%</span>
+                    </div>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label">Status</label>
-                    <select name="status" class="form-select" required>
-                        <option value="1">Aktif</option>
-                        <option value="0">Non Aktif</option>
+
+                <div class="mb-2">
+                    <label for="inputUser" class="form-label fw-semibold">User Pembuat</label>
+                    <select name="iduser" id="inputUser" class="form-select" required>
+                        <option value="" disabled selected>-- Pilih User --</option>
+                        @foreach ($users as $u)
+                            <option value="{{ $u->iduser }}">{{ $u->username }} (ID: {{ $u->iduser }})</option>
+                        @endforeach
                     </select>
                 </div>
+
+                <small class="text-muted d-block mt-2">
+                    * Menyimpan data akan otomatis menonaktifkan margin lama dan mengaktifkan margin baru ini.
+                </small>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-primary">Simpan</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- Modal Edit -->
-<div class="modal fade" id="modalEdit" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <form id="formEdit" method="POST" class="modal-content">
-            @csrf
-            @method('PUT')
-            <div class="modal-header">
-                <h5 class="modal-title">Edit Margin</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <div class="mb-3">
-                    <label class="form-label">Persen (%)</label>
-                    <input type="number" step="0.01" name="persen" id="edit_persen" class="form-control" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Status</label>
-                    <select name="status" id="edit_status" class="form-select" required>
-                        <option value="1">Aktif</option>
-                        <option value="0">Non Aktif</option>
-                    </select>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-warning">Update</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    document.querySelectorAll('.btn-edit').forEach(btn => {
-        btn.addEventListener('click', function () {
-            const id = this.dataset.id;
-            document.getElementById('edit_persen').value = this.dataset.persen;
-            document.getElementById('edit_status').value = this.dataset.status;
-            document.getElementById('formEdit').action = '/margin/' + id;
+    function filterMargin(status) {
+        // Filter baris tabel langsung di browser tanpa ubah controller
+        document.querySelectorAll('.baris-margin').forEach(function (row) {
+            if (status === 'semua' || row.dataset.status === status) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
         });
-    });
+
+        // Update tampilan tombol aktif
+        const btnSemua = document.getElementById('btnFilterSemua');
+        const btnAktif = document.getElementById('btnFilterAktif');
+        const btnNonaktif = document.getElementById('btnFilterNonaktif');
+
+        btnSemua.className = status === 'semua' ? 'btn btn-sm btn-dark' : 'btn btn-sm btn-outline-secondary bg-white text-dark';
+        btnAktif.className = status === 'aktif' ? 'btn btn-sm btn-dark' : 'btn btn-sm btn-outline-secondary bg-white text-success';
+        btnNonaktif.className = status === 'nonaktif' ? 'btn btn-sm btn-dark' : 'btn btn-sm btn-outline-secondary bg-white text-secondary';
+    }
+
+    function bukaModalTambah() {
+        document.getElementById('modalMarginLabel').innerText = 'Tambah Margin Penjualan';
+        document.getElementById('inputPersen').value = '';
+        document.getElementById('inputUser').value = '';
+    }
+
+    function bukaModalEdit(persen, iduser) {
+        document.getElementById('modalMarginLabel').innerText = 'Perbarui Margin Penjualan';
+        document.getElementById('inputPersen').value = persen;
+        document.getElementById('inputUser').value = iduser;
+    }
 </script>
-</body>
-</html>
+@endsection

@@ -1,3 +1,8 @@
+@extends('layouts.app')
+
+@section('title', 'Tambah Pengadaan')
+
+@section('content')
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -12,9 +17,6 @@
         <a href="{{ route('pengadaan.create') }}" class="btn btn-primary">+ Tambah Pengadaan</a>
     </div>
 
-    @if (session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
     @if ($errors->any())
         <div class="alert alert-danger">{{ $errors->first() }}</div>
     @endif
@@ -50,17 +52,18 @@
                                     <span class="badge bg-success">{{ $item->status_pengadaan }}</span>
                                 @elseif ($item->status_pengadaan === 'Proses')
                                     <span class="badge bg-warning text-dark">{{ $item->status_pengadaan }}</span>
+                                @elseif ($item->status_pengadaan === 'Batal')
+                                    <span class="badge bg-danger"> {{ $item->status_pengadaan }} </span>
+                                @elseif ($item->status_pengadaan === 'Diterima')
+                                    <span class="badge bg-info text-dark"> Diterima Sebagian </span>
+                                @elseif ($item->status_pengadaan === 'Ditutup')
+                                    <span class="badge bg-secondary"> {{ $item->status_pengadaan }} </span>
                                 @else
                                     <span class="badge bg-secondary">{{ $item->status_pengadaan }}</span>
                                 @endif
                             </td>
                             <td>
                                 <a href="{{ route('pengadaan.show', $item->id) }}" class="btn btn-sm btn-info text-white">Detail</a>
-                                <a href="{{ route('pengadaan.edit', $item->id) }}" class="btn btn-sm btn-warning">Edit</a>
-                                <form action="{{ route('pengadaan.destroy', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus pengadaan ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
                                 </form>
                             </td>
                         </tr>
@@ -74,3 +77,11 @@
 </div>
 </body>
 </html>
+
+@endsection
+
+@push('scripts')
+<script>
+    // script halaman, misalnya hitungEstimasi()
+</script>
+@endpush

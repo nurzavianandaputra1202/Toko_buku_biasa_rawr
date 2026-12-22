@@ -2,63 +2,47 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
-class dashboardcontroller extends Controller
+class dashboardController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        return view('dashboard');
-    }
+        // 1. Statistik Data Master
+        $barangAktif = DB::selectOne("SELECT COUNT(*) AS total FROM v_barang WHERE status COLLATE utf8mb4_unicode_ci = 'aktif'")->total ?? 0;
+        $vendorAktif = DB::selectOne("SELECT COUNT(*) AS total FROM v_vendor WHERE status COLLATE utf8mb4_unicode_ci = 'aktif'")->total ?? 0;
+        $totalUser   = DB::selectOne("SELECT COUNT(*) AS total FROM v_user")->total ?? 0;
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
+        // 2. Statistik Pengadaan (Proses + Diterima sebagian = belum selesai)
+        $pengadaanProses  = DB::selectOne("
+            SELECT COUNT(*) AS total FROM v_pengadaan 
+            WHERE status_pengadaan COLLATE utf8mb4_unicode_ci IN ('Proses', 'Diterima sebagian')
+        ")->total ?? 0;
+        $pengadaanSelesai = DB::selectOne("
+            SELECT COUNT(*) AS total FROM v_pengadaan 
+            WHERE status_pengadaan COLLATE utf8mb4_unicode_ci = 'Selesai'
+        ")->total ?? 0;
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+        // 3. Statistik Penerimaan (dari v_penerimaan)
+        $totalPenerimaan      = DB::selectOne("SELECT COUNT(*) AS total FROM v_penerimaan")->total ?? 0;
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
+        // 4. Statistik Penjualan (aman meskipun tabel penjualan masih kosong)
+        $totalPenjualan      = DB::selectOne("SELECT COUNT(*) AS total FROM penjualan")->total ?? 0;
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
+        // 5. 5 Pengadaan Terbaru & 5 Penerimaan Terbaru
+        $pengadaanTerbaru  = DB::select("SELECT * FROM v_pengadaan ORDER BY waktu DESC, id DESC LIMIT 5");
+        $penerimaanTerbaru = DB::select("SELECT * FROM v_penerimaan ORDER BY waktu DESC, id DESC LIMIT 5");
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return view('dashboard', compact(
+            'barangAktif',
+            'vendorAktif',
+            'totalUser',
+            'pengadaanProses',
+            'pengadaanSelesai',
+            'totalPenerimaan',
+            'totalPenjualan',
+            'pengadaanTerbaru',
+            'penerimaanTerbaru'
+        ));
     }
 }
